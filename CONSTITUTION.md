@@ -20,16 +20,13 @@ These rules are proposals. The project owner has seen most of them and has not f
 3. **One source of truth for shared formats.** Shared formats are versioned and live in one shared contracts package.
 4. **Hardware sits behind interfaces.** Camera, lights, roller, and upload target are each swappable by config, and each has a fake.
 5. **Keep the fast path in one process, in memory.** Saving, uploading, and UI updates happen afterward in the background.
-6. **Vision only reports.** Vision reports dice, including invalid or unknown dice. Re-roll decisions belong to the controller.
-7. **Never overwrite observations.** The original image and prediction stay unchanged. Corrections are separate annotations.
-8. **Evaluate honestly.** Use a locked test set of whole images that never enters training. Promote a new model bundle only after it beats or matches the current one.
-9. **Support the target platforms.** Support Linux ARM64, Linux x86, and Windows. No OS-specific scripts. The device package does not depend on training libraries.
-10. **One check command.** One command runs lint, types, and tests. Agents, CI, and local work use it. It is required before merge.
-11. **Small reviewable changes.** One ticket per pull request, merged into main before the next builds on it. No stacked pull requests.
-12. **Keep bulky and secret material out of git.** No secrets, images, datasets, or trained weights in git.
-13. **Report blockers early.**
-14. **Only the project owner changes the constitution.** Agents may propose amendments.
-15. **Proposed addition: unknown over a guess.** An uncertain reading is reported as unknown rather than guessed.
-16. **Proposed addition: background work must not take down rolling.** Failures in saving, uploading, or the UI must not stop rolling.
+6. **Never overwrite observations.** The original image and prediction stay unchanged. Corrections are separate annotations.
+7. **Evaluate honestly.** Use a locked test set of whole images that never enters training. Promote a new model bundle only after it beats or matches the current one.
+8. **Support the target platforms.** Support Linux ARM64, Linux x86, and Windows. No OS-specific scripts. The device package does not depend on training libraries.
+9. **One check command.** One command runs lint, types, and tests. Agents, CI, and local work use it. It is required before merge.
+10. **Small reviewable changes.** One ticket per pull request, merged into main before the next builds on it. No stacked pull requests.
+11. **Keep bulky and secret material out of git.** No secrets, images, datasets, or trained weights in git.
+12. **Report blockers early.**
+13. **Proposed addition: background work must not take down rolling.** Failures in saving, uploading, or the UI must not stop rolling.
 
 Linter-enforceable details and changeable choices such as a detector family stay out of this constitution.

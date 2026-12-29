@@ -21,7 +21,7 @@ The public repo must not contain personal details, home network hostnames, or cr
 
 ## Seen by Andrew, not formally approved
 
-Constitution rules 1-14 in `CONSTITUTION.md`. Rules 15-16 are additional proposals from the founding brief.
+Constitution rules 1-12 in `CONSTITUTION.md`. Rule 13 is an additional proposal from the founding brief.
 
 ## Context from the founding brief
 
