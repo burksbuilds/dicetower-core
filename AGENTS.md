@@ -15,7 +15,7 @@ Do not treat `docs/grilling-input.md` as a spec, ADR, glossary, or roadmap.
 
 ## Workflow
 
-Use Matt Pocock's skills. They are installed in `.agents/skills/` and `.cursor/skills/` so Grok Build Agents Window, Cloud Agents, and automations can load them. If a surface lists a skill twice, invoke it once by name. The MIT notice is in `LICENSE.mattpocock-skills`.
+Use Matt Pocock's skills. They are installed in `.agents/skills/`. The MIT notice is in `LICENSE.mattpocock-skills`.
 
 Main flow:
 
