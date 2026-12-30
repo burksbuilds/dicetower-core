@@ -6,12 +6,9 @@ This repo uses spec-driven development. Read `CONSTITUTION.md` before changing b
 
 - Constitution: `CONSTITUTION.md`
 - Agent skills config: `docs/agents/`
-- Grilling input (not a spec): `docs/grilling-input.md`
 - Glossary: `GLOSSARY.md` (created during `/grill-with-docs`, not before)
 - ADRs: `docs/adr/` (created when a decision meets the ADR bar)
 - Specs and tickets: GitHub Issues, per `docs/agents/issue-tracker.md`
-
-Do not treat `docs/grilling-input.md` as a spec, ADR, glossary, or roadmap.
 
 ## Workflow
 
