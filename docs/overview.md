@@ -57,11 +57,14 @@ Accuracy, speed, and dice per roll are flexible goals that trade off against eac
 
 ### Systems
 
+"Play" and "Client" are working names.
+
 ```mermaid
 flowchart LR
   subgraph machine[Dice Machine]
-    IO[Interfaces and add-ons] <--> Rules[Game rules]
-    Rules <--> Control[Controller]
+    IO[Clients] <--> Rules[Plays]
+    IO <--> Control[Controller]
+    Rules <--> Control
     Control <--> HW[Hardware adapters]
     HW --> Vision[Vision]
     Vision --> Control
@@ -76,10 +79,10 @@ flowchart LR
 | System | Responsibility | Boundary |
 | --- | --- | --- |
 | Vision | Turns imagery of the Die Tray into Die Interpretations. | Takes imagery and an optional list of expected dice. Reports every detected die with its candidate values and confidences, and applies no acceptance threshold. Knows nothing about cameras, modes, or games, so it also runs offline on stored images. |
-| Controller | Runs the operating modes, decides when to capture and interpret, compares results with requests, and carries out rerolls. | The only system that commands hardware. Exposes one set of commands and events. |
-| Hardware adapters | Drive the camera, lights, and Dice Roller, including a fake camera that reads image files. | Each declares its capabilities, such as whether a Dice Roller can select dice. The Controller offers only the modes the hardware supports. |
-| Interfaces and add-ons | The web interface, physical displays, remotes, and contributed add-ons. | All use one shared set of commands and events. |
-| Game rules | A customizable layer that applies confidence thresholds, decides which dice count as unreadable, and turns the accepted values into game outcomes such as totals, minimums, and maximums. | Sits between the Controller and the interfaces. A default rule set applies when no game is chosen. |
+| Controller | Queues and carries out Roll Requests, splits a large request across several Rolls, decides when to capture and interpret, compares results with requests, and carries out rerolls. | The only system that commands hardware. Understands only generic requests such as "roll two d20s". Exposes one set of commands and events. |
+| Hardware adapters | Drive the camera, lights, and Dice Roller, including a fake camera that reads image files. | Each declares its capabilities, such as whether a Dice Roller can select dice. The Controller accepts only the requests the hardware supports. |
+| Clients | The web interface, physical displays, remotes, and contributed add-ons through which people use the Dice Machine. | All use the same commands and events, either directly or through Plays. |
+| Plays | Customizable game actions built on the Controller. A Play turns an intent into a generic Roll Request and gives the results their game meaning. For example, "skill check with advantage" requests two d20s and keeps the higher, and "percentile" requests a d10 and a d100 and combines them. A Play may also set confidence thresholds. | Uses the same Controller commands and events as any Client. A few generic Plays, such as a sum, ship with the software. |
 | Recorder | Stores records locally and uploads them in the background. | Receives records and corrections from the Controller and never blocks it. |
 | Training and evaluation | Manages datasets and labels, trains models, and measures them. | Reads stored records and produces a model bundle. Reuses Vision for evaluation. |
 | Updater | Installs software and model bundles. | Replaces a model bundle only between rolls. |
@@ -89,8 +92,9 @@ flowchart LR
 These live in the shared contracts package.
 
 - **Die Interpretation:** position in the Die Tray, candidate die types and values with their confidences, and whether the die is physically invalid, such as cocked.
-- **Roll result:** all Die Interpretations for one roll, plus roll-level problems such as a mismatch with the requested dice.
-- **Roll record:** the imagery, the roll result, and the versions of the software, model bundle, and setup used.
+- **Roll Request:** a generic request for dice to be rolled. It may wait in a queue and may take several Rolls to fulfil.
+- **Roll result:** all Die Interpretations for one Roll, plus roll-level problems such as a mismatch with the requested dice. Each result is tied to its Roll Request, if it has one. Failed Rolls that were rerolled stay tied to the request and are left out of the final outcome.
+- **Roll record:** the imagery, the Roll result, and the versions of the software, model bundle, and setup used.
 - **Correction:** a person's amendment to a roll record, stored separately.
 - **Dice set:** the die types in a set and the values each can show, defined as data.
 - **Setup profile:** the camera, lens, geometry, lighting, and Dice Roller of one Dice Machine.
@@ -102,12 +106,12 @@ These live in the shared contracts package.
 2. Controller in Passive Mode with a real camera, a basic web interface, and local recording.
 3. Upload and shared dataset management.
 4. Measurement on candidate boards.
-5. Dice Roller support, requested rolls, and rerolling.
+5. Dice Roller support, Roll Requests, and rerolling.
 
 ## Open questions
 
 1. What counts as one roll, especially in Passive Mode when a player adds, removes, or nudges a single die?
-2. Which operating modes exist beyond Passive Mode and requested rolls?
+2. Which operating modes exist beyond Passive Mode and Roll Requests? Is Passive Mode itself a Play, and how are Roll Requests queued and split?
 3. Are stacked dice, or dice outside the Die Tray, Cocked Dice or a separate outcome? What happens when the landed dice don't match the request?
 4. How is accuracy measured, how many samples are needed, and can simulation help?
 5. Which vision approach is used, and can one interpretation use several images or cameras?
@@ -118,5 +122,5 @@ These live in the shared contracts package.
 10. How are software and models released, installed, and updated?
 11. What must run on Windows and x86 Linux: the full Dice Machine software, or only training and development?
 12. After inference and training, is the proposed build order right?
-13. When Game rules rejects a die, how does that lead to a reroll, and does the reroll setting live there or in the Controller?
+13. How much does a Play control? Can a Roll Request carry confidence thresholds and reroll policy, or does the Play ask for each reroll itself? What are the names for Plays and Clients?
 14. How are dice sets, setup profiles, and hardware capabilities described, and how far can a setup differ before it needs new code or a new model?
