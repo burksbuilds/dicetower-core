@@ -1,0 +1,122 @@
+# Dice Machine software overview
+
+**Status: draft.** Only the [Decided](#decided) section is agreed. Everything under [Proposed](#proposed) is a suggestion for review, and [Open questions](#open-questions) lists what still needs a decision. Build nothing from a proposed or open item. Terms are defined in [`GLOSSARY.md`](../GLOSSARY.md).
+
+## Decided
+
+### Purpose and audience
+
+- A Dice Machine is a dramatic piece of equipment that people use to roll dice at the table during a tabletop game.
+- The code and build instructions are open source, so a hobbyist can build one from 3D-printed parts and common components such as single-board computers and RC servos.
+- The project owner and agents maintain the code. Others may contribute small add-ons, such as voice control or an external trigger.
+
+### Scope of this repository
+
+- This repository holds composable software for the whole workflow: control and inference on a deployed Dice Machine, plus the logging and training needed to improve the vision model.
+- Hardware design lives elsewhere. The software adapts to different hardware, including lenses, cameras, positioning, and triggering.
+- The simplest Dice Machine is a camera pointed at dice in Passive Mode. Others add a Dice Roller, screens, Nixie tubes, remotes, or triggers.
+
+### Operation
+
+- The Dice Machine supports several operating modes. In some, the player requests specific dice, and the software commands the Dice Roller and checks that exactly those dice landed. In Passive Mode, it watches the Die Tray and interprets whatever it finds.
+- Passive Mode is needed early.
+- The minimum interface at the table is a phone-friendly website, hosted on the Dice Machine, for triggering rolls and seeing results.
+- Rolling and interpretation work offline. If upload is enabled, results are cached on a best-effort basis for later upload. Updates and new models can require internet access.
+
+### Interpretation
+
+- A Die Interpretation is game-agnostic. Game rules belong in a separate layer.
+- An Unreadable Die and a Cocked Die are reported as different outcomes.
+- Players are not shown a guess for an uncertain die. The stored record may keep the evaluated value, confidence, and other metadata.
+- Any interpretation or validity problem is communicated clearly in the web interface, and likely on the Dice Machine itself.
+- Automatic rerolling of Cocked Dice is a setting.
+
+### Dice and models
+
+- Success is measured on one specific set of color-coded, clearly printed polyhedral dice in one specific physical setup. The project publishes a high-quality model for that setup.
+- The design stays open to other dice. Others can adapt the model to their own dice or lighting.
+- Both tombstone and pyramid d4 shapes are candidates. The pyramid may replace the tombstone if it proves more reliable. A guided training program for user-supplied dice is a possible long-term goal.
+
+### Performance goals
+
+Accuracy, speed, and dice per roll are flexible goals that trade off against each other, against data collection effort, and against computer cost.
+
+- The aspiration is at least 99.9% of dice confidently and correctly interpreted, and at most 0.01% confidently and incorrectly interpreted.
+- Proving higher accuracy needs more samples or simulation. At some point the owner decides whether to accept the measured capability or change something fundamental.
+- Dice per roll is a guideline for measuring accuracy and speed. Fewer dice may be faster and more accurate.
+- Computer budget follows the other requirements. A Raspberry Pi is the reference for cost and size. The expected output is a menu of common boards with approximate wait times.
+
+### Data and licensing
+
+- The project runs no central service. It publishes a supported workflow built on existing open-source, self-hosted, or hosted services.
+- That workflow should suit a home server with a separate GPU workstation. Some builders are expected to keep results only on local storage and train from them later.
+- Licensing is flexible, including MIT and AGPL. Favor whichever choice gives the most flexibility and the best tools.
+
+## Proposed
+
+### Systems
+
+```mermaid
+flowchart LR
+  subgraph machine[Dice Machine]
+    IO[Interfaces and add-ons] <--> Rules[Game rules]
+    IO <--> Control[Controller]
+    Rules <--> Control
+    Control <--> HW[Hardware adapters]
+    HW --> Vision[Vision]
+    Vision --> Control
+    Control --> Rec[Recorder]
+    Upd[Updater] --> Vision
+  end
+  Rec --> Store[(Storage)]
+  Store --> Train[Training and evaluation]
+  Train --> Upd
+```
+
+| System | Responsibility | Boundary |
+| --- | --- | --- |
+| Vision | Turns imagery of the Die Tray into Die Interpretations. | Takes imagery and an optional list of expected dice. Knows nothing about cameras, modes, or games, so it also runs offline on stored images. |
+| Controller | Runs the operating modes, decides when to capture and interpret, compares results with requests, and applies the reroll setting. | The only system that commands hardware. Exposes one set of commands and events. |
+| Hardware adapters | Drive the camera, lights, and Dice Roller. | Each declares its capabilities, such as whether a Dice Roller can select dice. The Controller offers only the modes the hardware supports. |
+| Interfaces and add-ons | The web interface, physical displays, remotes, and contributed add-ons. | All use the same Controller commands and events. |
+| Game rules | Turns Die Interpretations into game outcomes such as totals. | Optional. Sits between the Controller and the interfaces. |
+| Recorder | Stores records locally and uploads them in the background. | Receives records and corrections from the Controller and never blocks it. |
+| Training and evaluation | Manages datasets and labels, trains models, and measures them. | Reads stored records and produces a model bundle. Reuses Vision for evaluation. |
+| Updater | Installs software and model bundles. | Replaces a model bundle only between rolls. |
+
+### Shared data
+
+These live in the shared contracts package.
+
+- **Die Interpretation:** die type, value, position in the Die Tray, and an outcome of valid, unreadable, or invalid. The diagnostic detail, including any withheld guess and confidence, is kept in a separate part that interfaces do not display.
+- **Roll result:** all Die Interpretations for one roll, plus roll-level problems such as a mismatch with the requested dice.
+- **Roll record:** the imagery, the roll result, and the versions of the software, model bundle, and setup used.
+- **Correction:** a person's amendment to a roll record, stored separately.
+- **Dice set:** the die types in a set and the values each can show, defined as data.
+- **Setup profile:** the camera, lens, geometry, lighting, and Dice Roller of one Dice Machine.
+- **Model bundle:** the models, the dice set and setup they were built for, and their evaluation results.
+
+### Build order
+
+1. Shared data and Vision, running on stored images.
+2. Controller in Passive Mode with a real camera, a basic web interface, and local recording.
+3. Upload, dataset management, training, and evaluation.
+4. Measurement on candidate boards.
+5. Dice Roller support, requested rolls, and rerolling.
+
+This moves the real camera ahead of training, because training needs images from the actual setup.
+
+## Open questions
+
+1. What counts as one roll, especially in Passive Mode when a player adds, removes, or nudges a single die?
+2. Which operating modes exist beyond Passive Mode and requested rolls?
+3. Are stacked dice, or dice outside the Die Tray, Cocked Dice or a separate outcome? What happens when the landed dice don't match the request?
+4. How is accuracy measured, how many samples are needed, and can simulation help?
+5. Which vision approach is used, and can one interpretation use several images or cameras?
+6. Which language and model runtime are used on the Dice Machine and for training?
+7. How do add-ons connect, and who is allowed to send commands on the local network?
+8. Does the Controller run on the single-board computer alone, or share work with a microcontroller in the Dice Roller?
+9. Which services are used for storage, labeling, and sharing datasets, and is upload off by default?
+10. How are software and models released, installed, and updated?
+11. What must run on Windows and x86 Linux: the full Dice Machine software, or only training and development?
+12. Is the proposed build order right?
