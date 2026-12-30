@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repo uses spec-driven development. Read `CONSTITUTION.md` before changing behavior, interfaces, or data formats. Proposed constitution rules are not approved until Andrew says so.
+This repo uses spec-driven development. Read `CONSTITUTION.md` before changing behavior, interfaces, or data formats.
 
 ## Where things live
 

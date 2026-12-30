@@ -1,19 +1,15 @@
 # Constitution
 
-Draft for review. Only the project owner changes this document. Agents may propose amendments.
+Only the project owner changes this document. Agents may propose amendments.
 
 The top two goals come first. Every other rule serves them.
 
 ## Top goals
 
-Decided by the project owner.
-
 1. **Table presence.** The machine should be fun to interact with at the table. Speed is part of that. Reliability and accuracy are also part of it.
 2. **Reliability.** Random crashes or errors ruin the experience. Inaccurate readings make the device unusable, because people will just roll themselves.
 
-## Proposed rules
-
-These rules are proposals. The project owner has seen most of them and has not formally approved them. Items marked **Proposed addition** were not in that earlier list.
+## Rules
 
 1. **Ask before inventing rules.** If a spec does not settle a behavior, interface, or data format, ask the project owner. Small implementation details are the agent's choice; list assumptions in the pull request.
 2. **Spec before code.** Every feature starts from an approved spec and a ticket. Spec and code change together. Specs and ADRs are required and outrank an agent's judgment.
@@ -27,6 +23,6 @@ These rules are proposals. The project owner has seen most of them and has not f
 10. **Small reviewable changes.** One ticket per pull request, merged into main before the next builds on it. No stacked pull requests.
 11. **Keep bulky and secret material out of git.** No secrets, images, datasets, or trained weights in git.
 12. **Report blockers early.**
-13. **Proposed addition: background work must not take down rolling.** Failures in saving, uploading, or the UI must not stop rolling.
+13. **Background work must not take down rolling.** Failures in saving, uploading, or the UI must not stop rolling.
 
 Linter-enforceable details and changeable choices such as a detector family stay out of this constitution.
