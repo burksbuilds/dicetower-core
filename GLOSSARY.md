@@ -24,3 +24,13 @@ A die that likely has a valid value, which the **Dice Machine** cannot determine
 
 **Cocked Die**:
 A die known to have come to rest in a position with no valid value.
+
+**Client**:
+Anything through which people use a **Dice Machine**, such as a web interface, a display, a remote, or a contributed add-on.
+
+**Tray Roll**:
+The set of dice that has come to rest in a **Die Tray** together.
+_Avoid_: Cycle
+
+**Roll Result**:
+The combined outcome of one or more **Tray Rolls**.
