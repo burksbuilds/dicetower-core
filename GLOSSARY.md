@@ -12,25 +12,68 @@ The complete machine at a game table that visually interprets rolled dice and ma
 **Dice Roller**:
 The mechanism in a **Dice Machine** that physically rolls the dice.
 
-**Die Tray**:
-The area of a **Dice Machine** where dice come to rest and are observed.
+**Tray**:
+The area of a **Dice Machine** where dice must come to rest to be valid.
+_Avoid_: Die Tray
 
 **Controller**:
-The part of a **Dice Machine** that owns its built-in hardware and carries out **Roll Requests**.
+The part of a **Dice Machine** that owns its built-in hardware and carries out **Dice Requests**.
 
 **Passive Mode**:
-A way of operating a **Dice Machine** that watches the **Die Tray** for changes and interprets whatever dice it finds, with no expectation of which dice should be there.
+A way of operating a **Dice Machine** that watches the **Tray** for changes and interprets whatever dice it finds, with no expectation of which dice should be there.
+
+### Dice
+
+**Die Type**:
+A kind of die that a **Dice Machine** recognizes, with its own set of **Die Outcomes**. A pyramid d4 and a tombstone d4 can be different Die Types.
+
+**Die Outcome**:
+One of the possible outcomes of a valid roll of a **Die Type**.
+_Avoid_: Die Face, Die Value
+
+**Rank**:
+The number of **Die Outcomes** of a **Die Type** when those outcomes are ordered and equally likely, or zero when they are not.
 
 ### Interpretation
 
+An Interpretation is a process. A Result is its output.
+
+**Roll**:
+One occasion on which dice have come to rest and are observed.
+_Avoid_: Tray Roll, Cycle
+
+**Roll Interpretation**:
+The process of interpreting one **Roll**, made up of **Object Detection** followed by **Tray Interpretation**.
+
+**Object Detection**:
+The process of finding objects inside and outside the **Tray** and judging what each one is.
+
+**Detected Object**:
+One object found by **Object Detection**, either a die or a **Foreign Object**.
+
+**Foreign Object**:
+A **Detected Object** that is not a die of any known **Die Type**.
+
+**Tray Interpretation**:
+The process of performing **Die Interpretation** on the dice found inside the **Tray**.
+
 **Die Interpretation**:
-The game-agnostic result of visually interpreting one die.
+The process of determining the **Die Outcome** of one die, assuming it is of one **Die Type**.
+
+**Roll Result**:
+The output of one **Roll Interpretation**: its **Detected Objects** and its **Tray Result**.
+
+**Tray Result**:
+The **Die Results** for the dice found inside the **Tray** in one **Roll**.
+
+**Die Result**:
+The game-agnostic output of one **Die Interpretation**, before any judgment of whether it is confident enough.
 
 **Unreadable Die**:
-A die that likely has a valid value, which the **Dice Machine** cannot determine with enough confidence.
+A die that likely has a valid **Die Outcome**, which the **Dice Machine** cannot determine with enough confidence.
 
 **Cocked Die**:
-A die known to have come to rest in a position with no valid value.
+A die known to have come to rest in a position with no valid **Die Outcome**, including resting on another die.
 
 ### Requests and results
 
@@ -45,15 +88,12 @@ _Avoid_: Game Request
 The single answer a **Request Translator** returns for a **Client Request**.
 
 **Request Translator**:
-The go-between that turns each **Client Request** into **Roll Requests** and their **Roll Results** into one **Client Result**.
+The go-between that turns each **Client Request** into **Dice Requests** and their **Dice Results** into one **Client Result**.
 _Avoid_: Game rules layer
 
-**Roll Request**:
+**Dice Request**:
 A generic request to the **Controller** for dice to be rolled.
+_Avoid_: Roll Request
 
-**Tray Roll**:
-The set of dice that has come to rest in a **Die Tray** together.
-_Avoid_: Cycle
-
-**Roll Result**:
-The **Die Interpretations** gathered from one or more **Tray Rolls** to answer a **Roll Request**.
+**Dice Result**:
+The **Die Results** gathered from one or more **Rolls** to answer a **Dice Request**.
