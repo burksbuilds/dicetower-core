@@ -20,7 +20,7 @@ A way of operating a **Dice Machine** that watches the **Die Tray** for changes 
 The game-agnostic result of visually interpreting one die.
 
 **Unreadable Die**:
-A die that likely has a valid value, which the **Dice Machine** cannot determine.
+A die that likely has a valid value, which the **Dice Machine** cannot determine with enough confidence.
 
 **Cocked Die**:
 A die known to have come to rest in a position with no valid value.

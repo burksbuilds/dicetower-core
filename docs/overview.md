@@ -19,7 +19,7 @@
 ### Operation
 
 - The Dice Machine supports several operating modes. In some, the player requests specific dice, and the software commands the Dice Roller and checks that exactly those dice landed. In Passive Mode, it watches the Die Tray and interprets whatever it finds.
-- Passive Mode is needed early.
+- Inference and training come first, using the roughly 1,600 existing die images from staged photos and real rolls through a fake camera that reads files. Passive Mode follows early.
 - The minimum interface at the table is a phone-friendly website, hosted on the Dice Machine, for triggering rolls and seeing results.
 - Rolling and interpretation work offline. If upload is enabled, results are cached on a best-effort basis for later upload. Updates and new models can require internet access.
 
@@ -27,7 +27,8 @@
 
 - A Die Interpretation is game-agnostic. Game rules belong in a separate layer.
 - An Unreadable Die and a Cocked Die are reported as different outcomes.
-- Players are not shown a guess for an uncertain die. The stored record may keep the evaluated value, confidence, and other metadata.
+- Players should not be shown an uncertain value as if it were a result. How much confidence is required can depend on the game, which trades accuracy against interrupting play for a reroll.
+- The stored record keeps the evaluated values, confidences, and other metadata.
 - Any interpretation or validity problem is communicated clearly in the web interface, and likely on the Dice Machine itself.
 - Automatic rerolling of Cocked Dice is a setting.
 
@@ -60,8 +61,7 @@ Accuracy, speed, and dice per roll are flexible goals that trade off against eac
 flowchart LR
   subgraph machine[Dice Machine]
     IO[Interfaces and add-ons] <--> Rules[Game rules]
-    IO <--> Control[Controller]
-    Rules <--> Control
+    Rules <--> Control[Controller]
     Control <--> HW[Hardware adapters]
     HW --> Vision[Vision]
     Vision --> Control
@@ -75,11 +75,11 @@ flowchart LR
 
 | System | Responsibility | Boundary |
 | --- | --- | --- |
-| Vision | Turns imagery of the Die Tray into Die Interpretations. | Takes imagery and an optional list of expected dice. Knows nothing about cameras, modes, or games, so it also runs offline on stored images. |
-| Controller | Runs the operating modes, decides when to capture and interpret, compares results with requests, and applies the reroll setting. | The only system that commands hardware. Exposes one set of commands and events. |
-| Hardware adapters | Drive the camera, lights, and Dice Roller. | Each declares its capabilities, such as whether a Dice Roller can select dice. The Controller offers only the modes the hardware supports. |
-| Interfaces and add-ons | The web interface, physical displays, remotes, and contributed add-ons. | All use the same Controller commands and events. |
-| Game rules | Turns Die Interpretations into game outcomes such as totals. | Optional. Sits between the Controller and the interfaces. |
+| Vision | Turns imagery of the Die Tray into Die Interpretations. | Takes imagery and an optional list of expected dice. Reports every detected die with its candidate values and confidences, and applies no acceptance threshold. Knows nothing about cameras, modes, or games, so it also runs offline on stored images. |
+| Controller | Runs the operating modes, decides when to capture and interpret, compares results with requests, and carries out rerolls. | The only system that commands hardware. Exposes one set of commands and events. |
+| Hardware adapters | Drive the camera, lights, and Dice Roller, including a fake camera that reads image files. | Each declares its capabilities, such as whether a Dice Roller can select dice. The Controller offers only the modes the hardware supports. |
+| Interfaces and add-ons | The web interface, physical displays, remotes, and contributed add-ons. | All use one shared set of commands and events. |
+| Game rules | A customizable layer that applies confidence thresholds, decides which dice count as unreadable, and turns the accepted values into game outcomes such as totals, minimums, and maximums. | Sits between the Controller and the interfaces. A default rule set applies when no game is chosen. |
 | Recorder | Stores records locally and uploads them in the background. | Receives records and corrections from the Controller and never blocks it. |
 | Training and evaluation | Manages datasets and labels, trains models, and measures them. | Reads stored records and produces a model bundle. Reuses Vision for evaluation. |
 | Updater | Installs software and model bundles. | Replaces a model bundle only between rolls. |
@@ -88,7 +88,7 @@ flowchart LR
 
 These live in the shared contracts package.
 
-- **Die Interpretation:** die type, value, position in the Die Tray, and an outcome of valid, unreadable, or invalid. The diagnostic detail, including any withheld guess and confidence, is kept in a separate part that interfaces do not display.
+- **Die Interpretation:** position in the Die Tray, candidate die types and values with their confidences, and whether the die is physically invalid, such as cocked.
 - **Roll result:** all Die Interpretations for one roll, plus roll-level problems such as a mismatch with the requested dice.
 - **Roll record:** the imagery, the roll result, and the versions of the software, model bundle, and setup used.
 - **Correction:** a person's amendment to a roll record, stored separately.
@@ -98,13 +98,11 @@ These live in the shared contracts package.
 
 ### Build order
 
-1. Shared data and Vision, running on stored images.
+1. Shared data, Vision, and training and evaluation, using existing images through the fake camera.
 2. Controller in Passive Mode with a real camera, a basic web interface, and local recording.
-3. Upload, dataset management, training, and evaluation.
+3. Upload and shared dataset management.
 4. Measurement on candidate boards.
 5. Dice Roller support, requested rolls, and rerolling.
-
-This moves the real camera ahead of training, because training needs images from the actual setup.
 
 ## Open questions
 
@@ -119,4 +117,6 @@ This moves the real camera ahead of training, because training needs images from
 9. Which services are used for storage, labeling, and sharing datasets, and is upload off by default?
 10. How are software and models released, installed, and updated?
 11. What must run on Windows and x86 Linux: the full Dice Machine software, or only training and development?
-12. Is the proposed build order right?
+12. After inference and training, is the proposed build order right?
+13. When Game rules rejects a die, how does that lead to a reroll, and does the reroll setting live there or in the Controller?
+14. How are dice sets, setup profiles, and hardware capabilities described, and how far can a setup differ before it needs new code or a new model?
