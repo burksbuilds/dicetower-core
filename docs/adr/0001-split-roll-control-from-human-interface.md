@@ -1,0 +1,3 @@
+# Split roll control from the human interface
+
+The earlier design gave one Controller all built-in hardware and left Request Translators to turn game requests into dice results. Judging dice, requesting further Rolls, and asking a person to intervene turned out to be common work, separate from game translation, and roll hardware turned out to be separate from screens and other human-facing devices. The Dice Machine therefore uses a Roll Controller for roll hardware, an HMI Controller for human-facing hardware, a Roll Manager for Dice Requests and Dice Verdicts, and Dice Servers for game translation.
