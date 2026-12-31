@@ -23,7 +23,7 @@ The top two goals come first. Every other rule serves them. Terms follow `GLOSSA
 10. **Small reviewable changes.** One ticket per pull request, merged into main before the next builds on it. No stacked pull requests.
 11. **Keep bulky and secret material out of git.** No secrets, images, datasets, or trained weights in git.
 12. **Report blockers early.**
-13. **Background work must not take down the Dice Machine.** Failures in saving, uploading, Clients, or Request Translators must not stop rolling and interpretation.
+13. **Background work must not take down the Dice Machine.** Failures in saving, uploading, Clients, or Dice Servers must not stop rolling and interpretation.
 14. **Work offline.** Rolling and interpretation need no internet connection. The project operates no central service.
-15. **Keep interpretation game-agnostic.** A Die Result carries no game meaning. Request Translators add game meaning.
+15. **Keep interpretation game-agnostic.** A Die Result carries no game meaning. Dice Servers add game meaning.
 16. **Make problems visible.** Interpretation and validity problems are shown clearly to players. An uncertain value is never presented as a confident result.

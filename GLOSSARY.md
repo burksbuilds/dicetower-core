@@ -16,11 +16,19 @@ The mechanism in a **Dice Machine** that physically rolls the dice.
 The area of a **Dice Machine** where dice must come to rest to be valid.
 _Avoid_: Die Tray
 
-**Controller**:
-The part of a **Dice Machine** that owns its built-in hardware and carries out **Dice Requests**.
+**Roll Controller**:
+The part of a **Dice Machine** that owns roll hardware and carries out one **Roll Request** at a time.
+_Avoid_: Controller
+
+**HMI Controller**:
+The part of a **Dice Machine** that owns hardware used to interact with people, such as screens, indicators, buttons, microphones, and speakers.
+_Avoid_: Controller
+
+**Roll Manager**:
+The part of a **Dice Machine** that turns a **Dice Request** into a **Dice Verdict** through successive **Roll Requests**.
 
 **Passive Mode**:
-A way of operating a **Dice Machine** that watches the **Tray** for changes and interprets whatever dice it finds, with no expectation of which dice should be there.
+Emergent behavior in which a **Dice Machine** interprets whatever dice come to rest, with no expectation of which dice should be there. A passive **Dice Server** produces it by repeatedly submitting an empty **Dice Request**.
 
 ### Dice
 
@@ -36,7 +44,7 @@ The number of **Die Outcomes** of a **Die Type** when those outcomes are ordered
 
 ### Interpretation
 
-An Interpretation is a process. A Result is its output.
+An Interpretation is a process. A Result is its output. A Verdict is a decision made by applying a threshold to a Result.
 
 **Roll**:
 One occasion on which dice have come to rest and are observed.
@@ -61,13 +69,19 @@ The process of performing **Die Interpretation** on the dice found inside the **
 The process of determining the **Die Outcome** of one die, assuming it is of one **Die Type**.
 
 **Roll Result**:
-The output of one **Roll Interpretation**: its **Detected Objects** and its **Tray Result**.
+The output of one **Roll Interpretation**: its **Detected Objects**, its **Tray Result**, and a timestamp.
 
 **Tray Result**:
 The **Die Results** for the dice found inside the **Tray** in one **Roll**.
 
 **Die Result**:
 The game-agnostic output of one **Die Interpretation**, before any judgment of whether it is confident enough.
+
+**Die Verdict**:
+The threshold decision for one die: a confirmed **Die Outcome**, a **Cocked Die**, or an **Unreadable Die**.
+
+**Roll Verdict**:
+A **Roll Result** after thresholds have turned its **Die Results** into **Die Verdicts**.
 
 **Unreadable Die**:
 A die that likely has a valid **Die Outcome**, which the **Dice Machine** cannot determine with enough confidence.
@@ -81,19 +95,25 @@ A die known to have come to rest in a position with no valid **Die Outcome**, in
 Anything through which people use a **Dice Machine**, such as a web interface, a display, a remote, or a contributed add-on.
 
 **Client Request**:
-What a **Client** asks of a **Request Translator**, in the terms of a game or other use, such as "skill check with advantage."
+What a **Client** asks of a **Dice Server**, in the terms of a game or other use, such as "skill check with advantage."
 _Avoid_: Game Request
 
 **Client Result**:
-The single answer a **Request Translator** returns for a **Client Request**.
+The single answer a **Dice Server** returns for a **Client Request**.
 
-**Request Translator**:
-The go-between that turns each **Client Request** into **Dice Requests** and their **Dice Results** into one **Client Result**.
-_Avoid_: Game rules layer
+**Dice Server**:
+The go-between that turns each **Client Request** into a **Dice Request** and the resulting **Dice Verdict** into one **Client Result**.
+_Avoid_: Request Translator, Game rules layer
 
 **Dice Request**:
-A generic request to the **Controller** for dice to be rolled.
+A request to the **Roll Manager** for a set of dice, named by **Die Type** or **Rank**, or for no particular dice.
 _Avoid_: Roll Request
 
+**Roll Request**:
+A request to the **Roll Controller** to perform one **Roll** toward the dice still needed.
+
 **Dice Result**:
-The **Die Results** gathered from one or more **Rolls** to answer a **Dice Request**.
+The collection of **Roll Results** produced to fulfil one **Dice Request**.
+
+**Dice Verdict**:
+The confirming **Die Verdicts** a **Roll Manager** accepts for one **Dice Request**, grouped by the lines of that request.
