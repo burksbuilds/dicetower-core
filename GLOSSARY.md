@@ -17,7 +17,7 @@ The area of a **Dice Machine** where dice must come to rest to be valid.
 _Avoid_: Die Tray
 
 **Roll Controller**:
-The part of a **Dice Machine** that owns roll hardware and carries out one **Roll Request** at a time.
+The part of a **Dice Machine** that owns roll hardware and carries out one **Roll Request** or **Interpret Tray** command at a time.
 _Avoid_: Controller
 
 **HMI Controller**:
@@ -25,7 +25,7 @@ The part of a **Dice Machine** that owns hardware used to interact with people, 
 _Avoid_: Controller
 
 **Roll Manager**:
-The part of a **Dice Machine** that turns a **Dice Request** into a **Dice Verdict** through successive **Roll Requests**.
+The part of a **Dice Machine** that turns a **Dice Request** into a **Dice Verdict** through successive **Roll Requests** and, when needed, **Interpret Tray**.
 
 **Passive Mode**:
 Emergent behavior in which a **Dice Machine** interprets whatever dice come to rest, with no expectation of which dice should be there. A passive **Dice Server** produces it by repeatedly submitting an empty **Dice Request**.
@@ -57,10 +57,13 @@ The process of interpreting one **Roll**, made up of **Object Detection** follow
 The process of finding objects inside and outside the **Tray** and judging what each one is.
 
 **Detected Object**:
-One object found by **Object Detection**, either a die or a **Foreign Object**.
+One object found by **Object Detection**: a die of a known **Die Type**, a **Foreign Object**, or an **Unknown Object**.
 
 **Foreign Object**:
 A **Detected Object** that is not a die of any known **Die Type**.
+
+**Unknown Object**:
+A **Detected Object** that meets neither a **Die Type** threshold nor the **Foreign Object** threshold.
 
 **Tray Interpretation**:
 The process of performing **Die Interpretation** on the dice found inside the **Tray**.
@@ -78,7 +81,10 @@ The **Die Results** for the dice found inside the **Tray** in one **Roll**.
 The game-agnostic output of one **Die Interpretation**, before any judgment of whether it is confident enough.
 
 **Die Verdict**:
-The threshold decision for one die: a confirmed **Die Outcome**, a **Cocked Die**, or an **Unreadable Die**.
+The threshold decision for one die: a **Valid Die Verdict**, an **Invalid Die**, or an **Unreadable Die**.
+
+**Valid Die Verdict**:
+A **Die Verdict** that is a confirmed **Die Outcome**. It is the only kind of **Die Verdict** that may appear in a **Dice Verdict**.
 
 **Roll Verdict**:
 A **Roll Result** after thresholds have turned its **Die Results** into **Die Verdicts**.
@@ -86,8 +92,11 @@ A **Roll Result** after thresholds have turned its **Die Results** into **Die Ve
 **Unreadable Die**:
 A die that likely has a valid **Die Outcome**, which the **Dice Machine** cannot determine with enough confidence.
 
+**Invalid Die**:
+A die that cannot fulfil a **Dice Request** or appear in a **Dice Verdict**.
+
 **Cocked Die**:
-A die known to have come to rest in a position with no valid **Die Outcome**, including resting on another die.
+One kind of **Invalid Die**: a die known to have come to rest in a position with no valid **Die Outcome**, including resting on another die.
 
 ### Requests and results
 
@@ -112,8 +121,11 @@ _Avoid_: Roll Request
 **Roll Request**:
 A request to the **Roll Controller** to perform one **Roll** toward the dice still needed.
 
+**Interpret Tray**:
+A request to the **Roll Controller** to produce a **Roll Result** from the current **Tray** without a physical **Roll**.
+
 **Dice Result**:
 The collection of **Roll Results** produced to fulfil one **Dice Request**.
 
 **Dice Verdict**:
-The confirming **Die Verdicts** a **Roll Manager** accepts for one **Dice Request**, grouped by the lines of that request.
+The **Valid Die Verdicts** a **Roll Manager** accepts for one **Dice Request**, grouped by the lines of that request.
