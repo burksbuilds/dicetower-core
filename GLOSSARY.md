@@ -27,6 +27,13 @@ _Avoid_: Controller
 **Roll Manager**:
 The part of a **Dice Machine** that turns a **Dice Request** into a **Dice Verdict** through successive **Roll Requests** and, when needed, **Interpret Tray**.
 
+**Inference Vision**:
+The part of a **Dice Machine** that interprets one still: **Tray Detection**, then **Object Detection**, then **Tray Interpretation**.
+_Avoid_: Vision
+
+**Roll Vision**:
+The **Roll Controller** frame analysis that watches motion and settling, and may later recognize camera gestures.
+
 **Passive Mode**:
 Emergent behavior in which a **Dice Machine** interprets whatever dice come to rest, with no expectation of which dice should be there. A passive **Dice Server** produces it by repeatedly submitting an empty **Dice Request**.
 
@@ -51,7 +58,10 @@ One occasion on which dice have come to rest and are observed.
 _Avoid_: Tray Roll, Cycle
 
 **Roll Interpretation**:
-The process of interpreting one **Roll**, made up of **Object Detection** followed by **Tray Interpretation**.
+The process of interpreting one **Roll**, made up of **Tray Detection**, then **Object Detection**, then **Tray Interpretation**.
+
+**Tray Detection**:
+The process of determining the position of the **Tray** in one still.
 
 **Object Detection**:
 The process of finding objects inside and outside the **Tray** and judging what each one is.
